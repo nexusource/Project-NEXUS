@@ -83,10 +83,12 @@
 
 ## ❱ 連繫【Link】
 
-- **対応窓口【Support】：** [Discord サーバー](https://discord.gg/ax2HpwXmjx)
-- **総合規約【Terms & Conditions】：** [EULA](https://sites.google.com/view/soraflete/eula)
-- **更新履歴【ChangeLog】：** [Discord の更新履歴](https://discord.com/channels/1066668454192623636/1253389552194949273)
+- **対応窓口【Support】：** [Discord サーバー](https://discord.gg/nqx8esTwzS)
+- **総合規約【Terms & Conditions】：** [EULA](LICENSE)
+- **更新履歴【ChangeLog】：** [Discord の更新履歴](https://discord.com/channels/1233036571243188296/1363604094895521944)
 - **Download：** [Project-NEXUS.zip](https://drive.google.com/uc?id=1_fTZHy7KvKvKPt16z1krUL47wZPkO43T)（2026/08/28）
+
+> ※ ここでの「オープンソース」は、ソースと作品を公開しているという意味です。改変・再配布などの扱いは [LICENSE](LICENSE)（EULA）に従います。
 
 ---
 
