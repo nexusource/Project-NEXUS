@@ -1,15 +1,8 @@
 # ⚓｜𝐍𝐞𝐨𝐓𝐞𝐱𝐭𝐮𝐫𝐞𝐬
-## forAdmin：参加できたらこの下にMCIDを追記して編集してみてください（オリジンに直接書き込んでいいですよ）
-* argonaute_nemo
-* taichan_voidPIA
-* SKLiner_5077
-* dummy
-* kanataku1106
-
+説明：新世界を描写する新奇な展望。それは世界を色彩を形造り、君の瞳に映る景色を容易に再構築する。ようこそ新世界へ！
 ## 下記のパスへのクローンを推奨！
 "AppData\Roaming\.minecraft\resourcepacks\<here!>"
 
-新世界を描写する新奇な展望。それは世界を色彩を形造り、君の瞳に映る景色を容易に再構築する。ようこそ新世界へ！
 * [preview](https://github.com/nemonowa/twow)
 * [community](https://discord.gg/nqx8esTwzS)
 * [sourcecode](https://github.com/nemonowa/nemonowa.github.io/edit/main/README.md)
@@ -103,5 +96,9 @@ f..~..._R========zR==?==?===?==?====d06-.` ` ``  ` `  ` ` `  ` ..JTC========]   
 ..J===?==?=?=?==?==?==d ` ` ` ` ` I.-=(..```` 4uau$~?SGezu3..(^`O=======j\   `                                  `                                   `                  ..`..............................
 ._R==?==?===?==?==?===d  `   ` ` `I`.`...?,`     j_~~J` ` `,!  `(===?===d                                                                       `` `````                 _..............~.....~...~..~..
 
-
-
+## forAdmin：参加できたらこの下にMCIDを追記して編集してみてください（オリジンに直接書き込んでいいですよ）
+* argonaute_nemo
+* taichan_voidPIA
+* SKLiner_5077
+* dummy
+* kanataku1106

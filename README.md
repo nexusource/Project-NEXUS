@@ -2,7 +2,7 @@
 
 [![nexusource](https://raw.githubusercontent.com/nemonowa/nemonowa.github.io/refs/heads/main/banner.png)](https://nexusource.github.io)
 
-# [⚓｜𝐏𝐫𝐨𝐣𝐞𝐜𝐭-𝐍𝐄𝐗𝐔𝐒](https://github.com/nexusource/O-SourceArsenal/)
+# [⚓｜𝐏𝐫𝐨𝐣𝐞𝐜𝐭-𝐍𝐄𝐗𝐔𝐒](https://github.com/nexusource/Project-NEXUS/)
 
 **記憶：** 𝐏𝐫𝐨𝐣𝐞𝐜𝐭✯𝐍𝐄𝐗𝐔𝐒の一般公開可能な情報を発信する艦外通信網であり最外殻機構。<br>
 異空旅団が開発したあらゆる兵器がオープンソースで全世界に向けて格納されているリポジトリ。

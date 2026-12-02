@@ -2,7 +2,7 @@
 MinecraftでHP可視化するデータパック。プレイヤー付近でHP変動があったエンティティの名前と体力情報をアクションバーに表示する。ﾄﾃﾓﾍﾞﾝﾘ!
 
 ## ❱ はじめに【README】
-https://github.com/nexusource/O-SourceArsenal/tree/main/Better-HP-GUI%EF%BC%9ADatapack%20-%20by%20nemo%EF%BD%9CNEXUS/README.md
+https://github.com/nexusource/Project-NEXUS/tree/main/Better-HP-GUI%EF%BC%9ADatapack%20-%20by%20nemo%EF%BD%9CNEXUS/README.md
 
 ## ❱ 説明【Description】
 HP可視化。プレイヤー付近でHP変動があったエンティティの名前と体力情報をアクションバーに表示するデータパック。最大体力と現在体力が表示される。金ハートの追加体力もオーバーフローとして表示される。堅牢な機構だから1.12以降のデタパが使えるすべてのバージョンで動く。
@@ -45,5 +45,5 @@ ver1.0.2
 ver1.0.3
 README等の更新
 <p align="right">
-<img src="https://github.com/nexusource/O-SourceArsenal/blob/main/Better-HP-GUI/icon.png?raw=true" alt="discord.js" /></a>
+<img src="https://github.com/nexusource/Project-NEXUS/blob/main/Better-HP-GUI%EF%BC%9ADatapack%20-%20by%20nemo%EF%BD%9CNEXUS/icon.png?raw=true" alt="discord.js" /></a>
 </p>

@@ -1,4 +1,5 @@
 # ⚓｜NeoEngine - the engine that ignites your soul.
+説明：NeoEngine で動く Project✯NEXUS 本体の配布ファイル。
 メインエンジン発火完了、システムを回復しています...
 
 ## 情報｜Information

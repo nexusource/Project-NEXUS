@@ -1,4 +1,4 @@
-# [🌑｜不還の深淵虚窟 -AbyssalHollow-](https://github.com/nexusource/O-SourceArsenal/blob/main/THE%20WORLD%20OF%20WONDERS%EF%BC%9AWorld%20-%20by%20Project-NEXUS/README.md)
+# [🌑｜不還の深淵虚窟 -AbyssalHollow-](https://github.com/nexusource/Project-NEXUS/tree/main/The%20Abyssal%20Hollow%20-%20by%20Project-NEXUS)
 説明：奈落の大穴を再現するMinecraft観光配布マップ。
 
 <table>

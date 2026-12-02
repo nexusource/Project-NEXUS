@@ -88,6 +88,6 @@ README：https://github.com/nexusource/Project-NEXUS/tree/main/THE%20WORLD%20OF%
 Discord：https://discord.gg/nqx8esTwzS  
 
 ## ❱ Download  
-[__＞＞今すぐ冒険を始める！＜＜__](https://github.com/nexusource/O-SourceArsenal/releases/download/twow/CerestaFesta.zip)
+[__＞＞今すぐ冒険を始める！＜＜__](https://github.com/nexusource/Project-NEXUS/releases/download/twow/CerestaFesta.zip)
 
 (2026/03/13)
