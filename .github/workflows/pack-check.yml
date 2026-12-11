@@ -1,8 +1,13 @@
-# リリースの配布パック（nexusource/Project-NEXUS.zip）を Linux・Mac で展開し、実行の印と起動の始まりを確かめる（手で動かす）。
+# リリースの配布パック（nexusource/Project-NEXUS.zip）を Linux・Mac で展開し、実行の印と起動を確かめる（手で動かす）。
+# Linux は仮想の画面で、Minecraft の Java（PC に Java 21 以上が無い人と同じ状態）を借りてゲームの画面まで起動する。
 name: Pack check
 
 on:
   workflow_dispatch:
+    inputs:
+      mc_java:
+        description: 借りる Minecraft の Java（java-runtime-delta＝21、java-runtime-epsilon＝25）
+        default: java-runtime-delta
 
 jobs:
   check:
@@ -11,8 +16,9 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
+      - uses: actions/checkout@v4
       - name: 展開
         run: |
           curl -sSL -o pack.zip https://github.com/nexusource/Project-NEXUS/releases/download/nexusource/Project-NEXUS.zip
@@ -20,15 +26,44 @@ jobs:
       - name: 実行の印
         working-directory: pack
         run: |
-          ls -l AltAnchor_forMac.sh AltAnchor_forLinux.sh AnchorDrive_forLinux AnchorDrive_forMac.app/Contents/MacOS/AnchorDrive
           for f in AltAnchor_forMac.sh AltAnchor_forLinux.sh AnchorDrive_forLinux AnchorDrive_forMac.app/Contents/MacOS/AnchorDrive; do
             test -x "$f" || { echo "実行の印が無い: $f"; exit 1; }
           done
           file AnchorDrive_forLinux AnchorDrive_forMac.app/Contents/MacOS/AnchorDrive
-      - name: 起動の始まり（Linux）
+
+      - name: 仮想の画面と Minecraft の Java を用意（Linux）
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb imagemagick libgl1-mesa-dri libglx-mesa0 > /dev/null
+          java -version 2>&1 | head -1
+          python3 .github/scripts/mc_java.py "${{ inputs.mc_java || 'java-runtime-delta' }}"
+      - name: 起動してゲームの画面まで（Linux）
         if: runner.os == 'Linux'
         working-directory: pack
-        run: (timeout 60 ./AnchorDrive_forLinux < /dev/null || true) 2>&1 | head -40
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          mkdir -p ../out
+          Xvfb :99 -screen 0 1280x720x24 & sleep 2
+          export DISPLAY=:99
+          ./AnchorDrive_forLinux < /dev/null > ../out/console.txt 2>&1 &
+          for t in 30 60 90 120 150; do
+            sleep 30
+            import -window root ../out/screen_$t.png || true
+          done
+          ps -eo pid,args | grep -E "java|AnchorDrive" | grep -v grep | cut -c1-300 > ../out/processes.txt || true
+          pkill -f AnchorDrive_forLinux || true; pkill -f nexusource || true; pkill java || true
+          find ~/.config/nexusource -maxdepth 2 -name "*.log" -exec cp {} ../out/ \; || true
+          ls -la ~/.config/nexusource > ../out/ad_files.txt 2>&1 || true
+          grep -E "NeoStatusCode|NeoErrorCode|Java|Exception|Error" ../out/console.txt | head -60
+      - name: 結果を残す（Linux）
+        if: runner.os == 'Linux' && always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-run
+          path: out/
+
       - name: 起動の始まり（Mac）
         if: runner.os == 'macOS'
         working-directory: pack
