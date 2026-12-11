@@ -38,6 +38,8 @@ jobs:
           sudo apt-get install -y -qq xvfb imagemagick libgl1-mesa-dri libglx-mesa0 > /dev/null
           java -version 2>&1 | head -1
           python3 .github/scripts/mc_java.py "${{ inputs.mc_java || 'java-runtime-delta' }}"
+          # PC に Java が無い人と同じにする（Actions の Linux に元から入っている Java を消す）
+          sudo rm -rf /usr/lib/jvm /usr/bin/java /etc/alternatives/java
       - name: 起動してゲームの画面まで（Linux）
         if: runner.os == 'Linux'
         working-directory: pack
@@ -47,6 +49,8 @@ jobs:
           mkdir -p ../out
           Xvfb :99 -screen 0 1280x720x24 & sleep 2
           export DISPLAY=:99
+          unset JAVA_HOME $(env | grep -o '^JAVA_HOME_[^=]*')
+          ! command -v java || { echo "Java が残っている"; exit 1; }
           ./AnchorDrive_forLinux < /dev/null > ../out/console.txt 2>&1 &
           for t in 30 60 90 120 150; do
             sleep 30
