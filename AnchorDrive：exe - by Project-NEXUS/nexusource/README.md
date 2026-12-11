@@ -13,7 +13,7 @@
   ██████████████  ██  ██  ██  ██████████████
                     ██                      
   ██████████  ██████    ██  ██  ██  ██  ██     ## 情報｜Information
-  ██    ██████  ██  ████  ██  ████████████     * Coded by Java (For JDK17)
+  ██    ██████  ██  ████  ██  ████████████     * Coded by Java (For JDK25)
       ████    ██  ██████  ██        ██    ██   * Running by NeoEngine (Build 0.1.0)
   ██  ██        ████████  ████████████  ██     * Created by NeoStudio
     ██  ████████          ██  ████             * Supported by SoraFlete
