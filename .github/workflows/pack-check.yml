@@ -1,0 +1,36 @@
+# リリースの配布パック（nexusource/Project-NEXUS.zip）を Linux・Mac で展開し、実行の印と起動の始まりを確かめる（手で動かす）。
+name: Pack check
+
+on:
+  workflow_dispatch:
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: 展開
+        run: |
+          curl -sSL -o pack.zip https://github.com/nexusource/Project-NEXUS/releases/download/nexusource/Project-NEXUS.zip
+          unzip -q -P neo pack.zip -d pack
+      - name: 実行の印
+        working-directory: pack
+        run: |
+          ls -l AltAnchor_forMac.sh AltAnchor_forLinux.sh AnchorDrive_forLinux AnchorDrive_forMac.app/Contents/MacOS/AnchorDrive
+          for f in AltAnchor_forMac.sh AltAnchor_forLinux.sh AnchorDrive_forLinux AnchorDrive_forMac.app/Contents/MacOS/AnchorDrive; do
+            test -x "$f" || { echo "実行の印が無い: $f"; exit 1; }
+          done
+          file AnchorDrive_forLinux AnchorDrive_forMac.app/Contents/MacOS/AnchorDrive
+      - name: 起動の始まり（Linux）
+        if: runner.os == 'Linux'
+        working-directory: pack
+        run: (timeout 60 ./AnchorDrive_forLinux < /dev/null || true) 2>&1 | head -40
+      - name: 起動の始まり（Mac）
+        if: runner.os == 'macOS'
+        working-directory: pack
+        run: |
+          codesign --verify --verbose AnchorDrive_forMac.app || true
+          (perl -e 'alarm 60; exec @ARGV' ./AnchorDrive_forMac.app/Contents/MacOS/AnchorDrive < /dev/null || true) 2>&1 | head -40
