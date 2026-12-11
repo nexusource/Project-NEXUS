@@ -1,0 +1,73 @@
+# AnchorDrive（起動の exe）を Windows・Mac・Linux 用に作る。作った物は Actions の成果物に置くだけで、リリースへは出さない。
+name: AnchorDrive
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "AnchorDrive：exe - by Project-NEXUS/rust/**"
+      - ".github/workflows/anchordrive.yml"
+
+defaults:
+  run:
+    shell: bash
+    working-directory: "AnchorDrive：exe - by Project-NEXUS/rust"
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test --release && cargo build --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AnchorDrive-windows
+          path: "AnchorDrive：exe - by Project-NEXUS/rust/target/release/AnchorDrive.exe"
+
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update && sudo apt-get install -y musl-tools
+          rustup target add x86_64-unknown-linux-musl
+          cargo test --release
+          cargo build --release --target x86_64-unknown-linux-musl
+          mkdir -p out && cp target/x86_64-unknown-linux-musl/release/AnchorDrive out/
+          # zip では実行の権限が消えるので tar.gz にする
+          tar -C out -czf AnchorDrive-linux.tar.gz AnchorDrive
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AnchorDrive-linux
+          path: "AnchorDrive：exe - by Project-NEXUS/rust/AnchorDrive-linux.tar.gz"
+
+  mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          rustup target add x86_64-apple-darwin aarch64-apple-darwin
+          cargo test --release
+          cargo build --release --target x86_64-apple-darwin
+          cargo build --release --target aarch64-apple-darwin
+          app=out/AnchorDrive.app/Contents
+          mkdir -p "$app/MacOS"
+          lipo -create -output "$app/MacOS/AnchorDrive" \
+            target/x86_64-apple-darwin/release/AnchorDrive target/aarch64-apple-darwin/release/AnchorDrive
+          cp macos/Info.plist "$app/Info.plist"
+          # アイコン：exe と同じ neo.ico の中の 256px の PNG から作る
+          mkdir -p "$app/Resources" icon.iconset
+          python3 -c 'import struct,sys;d=open("neo.ico","rb").read();sz,off=struct.unpack_from("<II",d,14);open("icon.png","wb").write(d[off:off+sz])'
+          for s in 16 32 128 256; do
+            sips -z $s $s icon.png --out icon.iconset/icon_${s}x${s}.png >/dev/null
+            d=$((s*2))
+            if [ $d -le 256 ]; then sips -z $d $d icon.png --out icon.iconset/icon_${s}x${s}@2x.png >/dev/null; fi
+          done
+          iconutil -c icns icon.iconset -o "$app/Resources/AnchorDrive.icns"
+          # 署名なしでは Apple シリコンで起動できないので、その場の署名（ad-hoc）を付ける
+          codesign --force --deep --sign - out/AnchorDrive.app
+          ditto -c -k --keepParent out/AnchorDrive.app AnchorDrive-mac.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AnchorDrive-mac
+          path: "AnchorDrive：exe - by Project-NEXUS/rust/AnchorDrive-mac.zip"

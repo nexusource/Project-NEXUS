@@ -1,0 +1,29 @@
+[package]
+name = "anchordrive"
+version = "4.6.4"  # exe の版の情報は anchordrive.rc に書く
+edition = "2021"
+description = "This program connects your world to another world, unlocking the path to beyond event-horizon."
+license-file = "../../LICENSE"
+publish = false
+
+[[bin]]
+name = "AnchorDrive"
+path = "src/main.rs"
+
+[dependencies]
+hmac = "0.12"
+sha2 = "0.10"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_System_Console"] }
+
+[build-dependencies]
+winresource = "0.1"
+
+[profile.release]
+# 圧縮（UPX など）はしない。小さくするのはコンパイラの範囲だけ
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

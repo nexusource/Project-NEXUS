@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- AnchorDrive.app の情報。値は Windows の exe の版の情報（../anchordrive.rc）と同じにする。NEXUS で始まる項目は、exe の項目のうち Mac に対応する物が無い分 -->
+<plist version="1.0">
+<dict>
+	<key>CFBundleExecutable</key>
+	<string>AnchorDrive</string>
+	<key>CFBundleIdentifier</key>
+	<string>io.github.nexusource.anchordrive</string>
+	<key>CFBundleName</key>
+	<string>AnchorDrive</string>
+	<key>CFBundleDisplayName</key>
+	<string>AnchorDrive</string>
+	<key>CFBundleIconFile</key>
+	<string>AnchorDrive</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleVersion</key>
+	<string>4.6.4.9</string>
+	<key>CFBundleShortVersionString</key>
+	<string>4.6.4.9</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>11.0</string>
+	<key>NSHumanReadableCopyright</key>
+	<string>Copyright (C) SoraFlete. All Rights Reserved. </string>
+	<key>CFBundleGetInfoString</key>
+	<string>未知の情報媒体。超文明の面影を感じるが、使い方を思い出せない。内部には理解可能な未知の言語で「The NEXUS Anchor (クオリアを繋ぐ異空の錨鎖：インストーラー兼ランチャー兼アップデーター)」と描かれている。                           δ-key : nowa</string>
+	<key>NEXUSComments</key>
+	<string>This program connects your world to another world, unlocking the path to beyond event-horizon.</string>
+	<key>NEXUSCompanyName</key>
+	<string>SoraFlete</string>
+	<key>NEXUSProductName</key>
+	<string>https://github.com/nexusource/Project-NEXUS</string>
+	<key>NEXUSProductVersion</key>
+	<string>0.n.e.0</string>
+</dict>
+</plist>
