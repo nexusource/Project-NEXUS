@@ -1,5 +1,6 @@
-# リリースの配布パック（nexusource/Project-NEXUS.zip）を Linux・Mac で展開し、実行の印と起動を確かめる（手で動かす）。
-# Linux は仮想の画面で、Minecraft の Java（PC に Java 21 以上が無い人と同じ状態）を借りてゲームの画面まで起動する。
+# リリースの配布パック（nexusource/Project-NEXUS.zip）を Linux（x64・ARM）・Mac（ARM・Intel）で展開し、
+# PC に Java が無い人と同じ状態にしてから、AnchorDrive でゲームの画面まで起動する（手で動かす）。
+# Java は、x64 の Linux と Mac は Minecraft のランチャーの Java を借り、ARM の Linux は ~/.jdks に置いた Temurin を使う。
 name: Pack check
 
 on:
@@ -14,63 +15,93 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        include:
+          - { os: ubuntu-latest,    name: linux-x64,   bin: AnchorDrive_forLinux }
+          - { os: ubuntu-24.04-arm, name: linux-arm64, bin: AnchorDrive_forLinux_arm64 }
+          - { os: macos-latest,     name: mac-arm64,   bin: AnchorDrive_forMac.app/Contents/MacOS/AnchorDrive }
+          - { os: macos-15-intel,   name: mac-x64,     bin: AnchorDrive_forMac.app/Contents/MacOS/AnchorDrive }
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 10
+    timeout-minutes: 15
+    env:
+      MC_JAVA: ${{ inputs.mc_java || 'java-runtime-delta' }}
     steps:
       - uses: actions/checkout@v5
       - name: 展開
         run: |
           curl -sSL -o pack.zip https://github.com/nexusource/Project-NEXUS/releases/download/nexusource/Project-NEXUS.zip
           unzip -q -P neo pack.zip -d pack
-      - name: 実行の印
+          mkdir -p out
+      - name: 実行の印と CPU の種類
         working-directory: pack
         run: |
-          for f in AltAnchor_forMac.sh AltAnchor_forLinux.sh AnchorDrive_forLinux AnchorDrive_forMac.app/Contents/MacOS/AnchorDrive; do
+          for f in AltAnchor_forMac.sh AltAnchor_forLinux.sh AnchorDrive_forLinux AnchorDrive_forLinux_arm64 AnchorDrive_forMac.app/Contents/MacOS/AnchorDrive; do
             test -x "$f" || { echo "実行の印が無い: $f"; exit 1; }
           done
-          file AnchorDrive_forLinux AnchorDrive_forMac.app/Contents/MacOS/AnchorDrive
+          file AnchorDrive_forLinux AnchorDrive_forLinux_arm64 AnchorDrive_forMac.app/Contents/MacOS/AnchorDrive | tee ../out/file.txt
 
-      - name: 仮想の画面と Minecraft の Java を用意（Linux）
+      - name: PC の Java を消して、借りる Java を置く（Linux）
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq xvfb imagemagick libgl1-mesa-dri libglx-mesa0 > /dev/null
-          java -version 2>&1 | head -1
-          python3 .github/scripts/mc_java.py "${{ inputs.mc_java || 'java-runtime-delta' }}"
-          # PC に Java が無い人と同じにする（Actions の Linux に元から入っている Java を消す）
           sudo rm -rf /usr/lib/jvm /usr/bin/java /etc/alternatives/java
-      - name: 起動してゲームの画面まで（Linux）
-        if: runner.os == 'Linux'
+          if [ "${{ matrix.name }}" = linux-arm64 ]; then
+            mkdir -p ~/.jdks/temurin-25
+            curl -sSL https://api.adoptium.net/v3/binary/latest/25/ga/linux/aarch64/jre/hotspot/normal/eclipse | tar -xz -C ~/.jdks/temurin-25 --strip-components=1
+            ~/.jdks/temurin-25/bin/java -version
+          else
+            python3 .github/scripts/mc_java.py "$MC_JAVA"
+          fi
+      - name: PC の Java を消して、Minecraft の Java を置く（Mac）
+        if: runner.os == 'macOS'
+        run: |
+          sudo rm -rf /Library/Java/JavaVirtualMachines/* ~/Library/Java/JavaVirtualMachines/* "$(brew --prefix)"/opt/openjdk* 2>/dev/null || true
+          ls -la /usr/bin/java || true
+          python3 .github/scripts/mc_java.py "$MC_JAVA"
+
+      - name: 起動してゲームの画面まで
         working-directory: pack
         env:
           LIBGL_ALWAYS_SOFTWARE: "1"
         run: |
-          mkdir -p ../out
-          Xvfb :99 -screen 0 1280x720x24 & sleep 2
-          export DISPLAY=:99
           unset JAVA_HOME $(env | grep -o '^JAVA_HOME_[^=]*')
-          ! command -v java || { echo "Java が残っている"; exit 1; }
-          ./AnchorDrive_forLinux < /dev/null > ../out/console.txt 2>&1 &
-          for t in 30 60 90 120 150; do
-            sleep 30
-            import -window root ../out/screen_$t.png || true
-          done
-          ps -eo pid,args | grep -E "java|AnchorDrive" | grep -v grep | cut -c1-300 > ../out/processes.txt || true
-          pkill -f AnchorDrive_forLinux || true; pkill -f nexusource || true; pkill java || true
-          find ~/.config/nexusource -maxdepth 2 -name "*.log" -exec cp {} ../out/ \; || true
-          ls -la ~/.config/nexusource > ../out/ad_files.txt 2>&1 || true
-          grep -E "NeoStatusCode|NeoErrorCode|Java|Exception|Error" ../out/console.txt | head -60
-      - name: 結果を残す（Linux）
-        if: runner.os == 'Linux' && always()
-        uses: actions/upload-artifact@v5
-        with:
-          name: linux-run
-          path: out/
-
-      - name: 起動の始まり（Mac）
-        if: runner.os == 'macOS'
+          export PATH="$(echo "$PATH" | tr ':' '\n' | grep -vi 'java\|jdk' | paste -sd: -)"
+          ! (command -v java >/dev/null && java -version >/dev/null 2>&1) || { echo "Java が残っている"; exit 1; }
+          if [ "$RUNNER_OS" = Linux ]; then
+            Xvfb :99 -screen 0 1280x720x24 & sleep 2
+            export DISPLAY=:99
+            shot() { import -window root "../out/screen_$1.png" || true; }
+            AD=~/.config/nexusource
+          else
+            shot() { screencapture -x "../out/screen_$1.png" || true; }
+            AD="$HOME/Library/Application Support/nexusource"
+          fi
+          "./${{ matrix.bin }}" < /dev/null > ../out/console.txt 2>&1 &
+          for t in 30 60 90 120 150 180; do sleep 30; shot $t; done
+          ps -eo pid,args | grep -E "java|AnchorDrive" | grep -v grep | cut -c1-400 > ../out/processes.txt || true
+          pkill -f AnchorDrive || true; pkill -f nexusource || true; pkill java || true
+          sleep 3
+          ls -la "$AD" > ../out/ad_files.txt 2>&1 || true
+          find "$AD" -maxdepth 2 \( -name "*.log" -o -name "*.txt" \) -size -5M -exec cp {} ../out/ \; || true
+          echo "--- console"; grep -E "NeoStatusCode|NeoErrorCode|Java|Exception|Error" ../out/console.txt | head -40 || true
+          echo "--- game log"; cat ../out/*.log 2>/dev/null | grep -E "ビルド|NeoErrorCode|Exception|GL_VERSION|OpenGL|Renderer" | head -40 || true
+      - name: 手動起動のスクリプト（AltAnchor）
         working-directory: pack
         run: |
-          codesign --verify --verbose AnchorDrive_forMac.app || true
-          (perl -e 'alarm 60; exec @ARGV' ./AnchorDrive_forMac.app/Contents/MacOS/AnchorDrive < /dev/null || true) 2>&1 | head -40
+          unset JAVA_HOME $(env | grep -o '^JAVA_HOME_[^=]*')
+          if [ "$RUNNER_OS" = Linux ]; then
+            s=AltAnchor_forLinux.sh
+            Xvfb :98 -screen 0 1280x720x24 & sleep 2
+            export DISPLAY=:98
+          else
+            s=AltAnchor_forMac.sh
+          fi
+          (perl -e 'alarm 40; exec @ARGV' "./$s" < /dev/null > ../out/altanchor.txt 2>&1) || true
+          pkill -f nexusource || true; pkill java || true
+          grep -E "NeoStatusCode|NeoErrorCode|java" ../out/altanchor.txt | head -20 || true
+      - name: 結果を残す
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: ${{ matrix.name }}-run
+          path: out/
