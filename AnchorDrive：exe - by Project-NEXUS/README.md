@@ -5,9 +5,9 @@
 https://github.com/nemonowa/nemonowa.github.io/blob/main/README.md
 
 ## ❱ 導入【Introduction】
-1. AnchorDrive.exe（Mac は AnchorDrive_forMac、Linux は AnchorDrive_forLinux）をダブルクリック！
+1. AnchorDrive.exe（Mac は AnchorDrive_forMac、Linux は AnchorDrive_forLinux、ARM の Linux は AnchorDrive_forLinux_arm64）をダブルクリック！
 ※もし起動をブロックされたら「詳細情報」を押して「実行」（ウイルス対策ソフトに誤検知されることがあります。その時は付属の手動起動スクリプトで起動してね）
-※Mac で開けない時は、右クリックして「開く」（それでも開けない時は「システム設定 → プライバシーとセキュリティ」の「このまま開く」）。手動起動スクリプトが動かない時は、展開したフォルダで「chmod +x AltAnchor_forMac.sh」（Linux は AltAnchor_forLinux.sh）を一度実行してね
+※Mac で開けない時は、右クリックして「開く」（それでも開けない時は「システム設定 → プライバシーとセキュリティ」の「このまま開く」）。Linux でダブルクリックしても動かない時は、端末で展開したフォルダへ移って「./AnchorDrive_forLinux」と打ってね。手動起動スクリプトが動かない時は、展開したフォルダで「chmod +x AltAnchor_forMac.sh」（Linux は AltAnchor_forLinux.sh）を一度実行してね
 ※Java は付属の物か PC に入っている物を使います。Mac・Linux で見つからない時は、Minecraft のランチャーが入れた Java（Minecraft 1.20.5 以降を一度遊んでいればあります）を探して使います。Java 25 がおすすめですが、21 以降なら注意を出して起動します。どれも無ければ Java 25 以降を入れてね
 2. 緑の画面と起動ロゴが表示され、少ししたらゲームメニューが見えます。
 3. 起動できたらまずは色々あそんでみてね。操作は基本マイクラと同じです。

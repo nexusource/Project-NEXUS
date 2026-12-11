@@ -40,8 +40,17 @@ fn main() {
         .ok()
         .and_then(|p| p.parent().map(Path::to_path_buf))
         .unwrap_or_else(|| PathBuf::from("."));
-    // パックの中の nexusource（同梱の JDK とコンソール用の README がある）
+    // パックの中の nexusource（同梱の JDK とコンソール用の README がある）。その親がパックのフォルダ
     let root = pack_root(&exe_dir);
+    let pack_dir = root.parent().map(Path::to_path_buf).unwrap_or_else(|| exe_dir.clone());
+
+    // Mac は、ダウンロードした .app を勝手に別の場所（読み取り専用）へ移して開くことがある（App Translocation）。
+    // その時はパックの中身が見えないので、理由と直し方を伝える
+    if cfg!(target_os = "macos") && !root.is_dir() && exe_dir.to_string_lossy().contains("/AppTranslocation/") {
+        fail("NeoErrorCode:106 | Translocated - Mac が安全のためアプリを別の場所で開いたので、パックの中身が見えません。\n\
+              ターミナルで「xattr -dr com.apple.quarantine 」に続けて、展開したフォルダをドラッグして Enter を押し、開き直してください");
+        return;
+    }
 
     // 1. コンソール用の README を出す（無くても止めない）
     match std::fs::read_to_string(root.join("README.md")) {
@@ -75,7 +84,7 @@ fn main() {
     let app_data_jar = app_data_dir().map(|d| d.join("source.jar"));
     let jar = match app_data_jar {
         Some(p) if p.is_file() => p,
-        _ => exe_dir.join("AltAnchor.jar"),
+        _ => pack_dir.join("AltAnchor.jar"),
     };
     if !jar.is_file() {
         fail("NeoErrorCode:102 | SourceNotFound - ソースファイル群の不足（繰り返すようなら再ダウンロード推奨）");
@@ -158,14 +167,21 @@ fn base64(data: &[u8]) -> String {
 // --- Java を探す：同梱 → JAVA_HOME → PATH → マイクラの Java → よくあるインストール先 ---
 
 fn find_java(root: &Path, min_major: u32) -> Option<PathBuf> {
-    let ok = |p: &Path| p.is_file() && java_major_version(p).is_some_and(|v| v >= min_major);
+    let mut seen = std::collections::HashSet::new();
     bundled_candidates(root)
         .into_iter()
         .chain(std::env::var_os("JAVA_HOME").filter(|v| !v.is_empty()).map(|h| PathBuf::from(h).join("bin").join(JAVA_EXE)))
         .chain(path_candidates())
         .chain(minecraft_candidates())
         .chain(common_install_candidates())
-        .find(|p| ok(p))
+        .filter(|p| p.is_file() && !is_macos_java_stub(p) && seen.insert(p.clone()))
+        .find(|p| java_major_version(p).is_some_and(|v| v >= min_major))
+}
+
+/// Mac の /usr/bin/java は本物の Java ではなく、Java が無いと「入れますか」の画面を出す見本。
+/// 入っている Java は /Library/Java/JavaVirtualMachines などから直接見つけるので、これは呼ばない。
+fn is_macos_java_stub(p: &Path) -> bool {
+    cfg!(target_os = "macos") && p == Path::new("/usr/bin/java")
 }
 
 /// パックの nexusource/jdk*/（Mac の JDK は jdk*/Contents/Home/）の java。
@@ -192,44 +208,103 @@ fn path_candidates() -> Vec<PathBuf> {
 /// 26.x は Java 25。名前を決め打ちにせず全部を見て、版の確かめは find_java に任せる。
 fn minecraft_candidates() -> Vec<PathBuf> {
     let mut roots = Vec::new();
+    let env = |k: &str| std::env::var_os(k).filter(|v| !v.is_empty()).map(PathBuf::from);
     if cfg!(windows) {
-        if let Some(local) = std::env::var_os("LOCALAPPDATA") {
-            roots.push(PathBuf::from(local).join("Packages").join("Microsoft.4297127D64EC6_8wekyb3d8bbwe").join("LocalCache").join("Local").join("runtime"));
+        if let Some(local) = env("LOCALAPPDATA") {
+            // Microsoft Store 版のランチャー
+            roots.push(local.join("Packages").join("Microsoft.4297127D64EC6_8wekyb3d8bbwe").join("LocalCache").join("Local").join("runtime"));
         }
-        roots.push(PathBuf::from(r"C:\Program Files (x86)\Minecraft Launcher\runtime"));
-    } else if let Some(home) = std::env::var_os("HOME").map(PathBuf::from) {
+        for pf in [env("ProgramFiles(x86)"), env("ProgramFiles")].into_iter().flatten() {
+            roots.push(pf.join("Minecraft Launcher").join("runtime"));
+        }
+        if let Some(roaming) = env("APPDATA") {
+            roots.push(roaming.join(".minecraft").join("runtime"));
+        }
+    } else if let Some(home) = env("HOME") {
         roots.push(home.join("Library/Application Support/minecraft/runtime"));
         roots.push(home.join(".minecraft/runtime"));
+        // Linux の Flatpak 版のランチャー
+        roots.push(home.join(".var/app/com.mojang.Minecraft/.minecraft/runtime"));
     }
     let mut out = Vec::new();
     for root in roots {
         for runtime in sorted_subdirs(&root) {
             for platform in sorted_subdirs(&runtime) {
                 for home in sorted_subdirs(&platform) {
-                    out.push(home.join("bin").join(JAVA_EXE));
+                    push_java_homes(&mut out, &home);
                     out.push(home.join("jre.bundle").join("Contents").join("Home").join("bin").join(JAVA_EXE));
                 }
             }
         }
     }
+    // Prism Launcher（MultiMC の後継）が入れた Java
+    for dir in prism_java_dirs() {
+        for home in sorted_subdirs(&dir) {
+            push_java_homes(&mut out, &home);
+        }
+    }
     out
 }
 
-fn common_install_candidates() -> Vec<PathBuf> {
-    let mut out = Vec::new();
+fn prism_java_dirs() -> Vec<PathBuf> {
+    let env = |k: &str| std::env::var_os(k).filter(|v| !v.is_empty()).map(PathBuf::from);
     if cfg!(windows) {
-        for base in [r"C:\Program Files\Java", r"C:\Program Files\Eclipse Adoptium", r"C:\Program Files\Microsoft\jdk"] {
-            for dir in sorted_subdirs(Path::new(base)) {
-                out.push(dir.join("bin").join(JAVA_EXE));
+        env("APPDATA").map(|a| vec![a.join("PrismLauncher").join("java")]).unwrap_or_default()
+    } else if cfg!(target_os = "macos") {
+        env("HOME").map(|h| vec![h.join("Library/Application Support/PrismLauncher/java")]).unwrap_or_default()
+    } else {
+        let data = env("XDG_DATA_HOME").or_else(|| env("HOME").map(|h| h.join(".local/share")));
+        let mut v: Vec<PathBuf> = data.map(|d| vec![d.join("PrismLauncher/java")]).unwrap_or_default();
+        if let Some(h) = env("HOME") {
+            v.push(h.join(".var/app/org.prismlauncher.PrismLauncher/data/PrismLauncher/java"));
+        }
+        v
+    }
+}
+
+/// JDK のフォルダの java（ふつうの形と、Mac の Contents/Home の形）。
+fn push_java_homes(out: &mut Vec<PathBuf>, home: &Path) {
+    out.push(home.join("bin").join(JAVA_EXE));
+    out.push(home.join("Contents").join("Home").join("bin").join(JAVA_EXE));
+}
+
+/// よくあるインストール先。各フォルダの下の JDK をすべて候補にする（版の確かめは find_java）。
+fn common_install_candidates() -> Vec<PathBuf> {
+    let env = |k: &str| std::env::var_os(k).filter(|v| !v.is_empty()).map(PathBuf::from);
+    let home = env(if cfg!(windows) { "USERPROFILE" } else { "HOME" });
+    let mut bases: Vec<PathBuf> = Vec::new();
+    if cfg!(windows) {
+        for pf in [env("ProgramFiles"), env("ProgramW6432")].into_iter().flatten() {
+            for vendor in ["Java", "Eclipse Adoptium", "Microsoft", "Zulu", "Amazon Corretto", "BellSoft", "Semeru"] {
+                bases.push(pf.join(vendor));
             }
         }
     } else if cfg!(target_os = "macos") {
-        for dir in sorted_subdirs(Path::new("/Library/Java/JavaVirtualMachines")) {
-            out.push(dir.join("Contents").join("Home").join("bin").join(JAVA_EXE));
+        bases.push(PathBuf::from("/Library/Java/JavaVirtualMachines"));
+        if let Some(h) = &home {
+            bases.push(h.join("Library/Java/JavaVirtualMachines"));
+        }
+        // Homebrew（Apple シリコンと Intel）
+        for prefix in ["/opt/homebrew/opt", "/usr/local/opt"] {
+            for dir in sorted_subdirs(Path::new(prefix)) {
+                if dir.file_name().is_some_and(|n| n.to_string_lossy().starts_with("openjdk")) {
+                    bases.push(dir.join("libexec"));
+                }
+            }
         }
     } else {
-        for dir in sorted_subdirs(Path::new("/usr/lib/jvm")) {
-            out.push(dir.join("bin").join(JAVA_EXE));
+        bases.push(PathBuf::from("/usr/lib/jvm"));
+        bases.push(PathBuf::from("/usr/java"));
+        bases.push(PathBuf::from("/opt/java"));
+    }
+    if let Some(h) = &home {
+        bases.push(h.join(".jdks")); // IntelliJ IDEA が入れた JDK
+        bases.push(h.join(".sdkman").join("candidates").join("java"));
+    }
+    let mut out = Vec::new();
+    for base in bases {
+        for dir in sorted_subdirs(&base) {
+            push_java_homes(&mut out, &dir);
         }
     }
     out

@@ -1,4 +1,4 @@
-# AnchorDrive（起動の exe）を Windows・Mac・Linux 用に作る。作った物は Actions の成果物に置くだけで、リリースへは出さない。
+# AnchorDrive（起動の exe）を Windows・Mac・Linux（x64・ARM）用に作る。作った物は Actions の成果物に置くだけで、リリースへは出さない。
 name: AnchorDrive
 
 on:
@@ -17,9 +17,9 @@ jobs:
   windows:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: cargo test --release && cargo build --release
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: AnchorDrive-windows
           path: "AnchorDrive：exe - by Project-NEXUS/rust/target/release/AnchorDrive.exe"
@@ -27,7 +27,7 @@ jobs:
   linux:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: |
           sudo apt-get update && sudo apt-get install -y musl-tools
           rustup target add x86_64-unknown-linux-musl
@@ -36,15 +36,33 @@ jobs:
           mkdir -p out && cp target/x86_64-unknown-linux-musl/release/AnchorDrive out/
           # zip では実行の権限が消えるので tar.gz にする
           tar -C out -czf AnchorDrive-linux.tar.gz AnchorDrive
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: AnchorDrive-linux
           path: "AnchorDrive：exe - by Project-NEXUS/rust/AnchorDrive-linux.tar.gz"
 
+  linux-arm64:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          sudo apt-get update && sudo apt-get install -y musl-tools
+          # ARM の実行環境に Rust が入っていない時に備える
+          if ! command -v rustup >/dev/null; then curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal; . "$HOME/.cargo/env"; fi
+          rustup target add aarch64-unknown-linux-musl
+          cargo test --release
+          cargo build --release --target aarch64-unknown-linux-musl
+          mkdir -p out && cp target/aarch64-unknown-linux-musl/release/AnchorDrive out/
+          tar -C out -czf AnchorDrive-linux-arm64.tar.gz AnchorDrive
+      - uses: actions/upload-artifact@v5
+        with:
+          name: AnchorDrive-linux-arm64
+          path: "AnchorDrive：exe - by Project-NEXUS/rust/AnchorDrive-linux-arm64.tar.gz"
+
   mac:
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: |
           rustup target add x86_64-apple-darwin aarch64-apple-darwin
           cargo test --release
@@ -67,7 +85,7 @@ jobs:
           # 署名なしでは Apple シリコンで起動できないので、その場の署名（ad-hoc）を付ける
           codesign --force --deep --sign - out/AnchorDrive.app
           ditto -c -k --keepParent out/AnchorDrive.app AnchorDrive-mac.zip
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: AnchorDrive-mac
           path: "AnchorDrive：exe - by Project-NEXUS/rust/AnchorDrive-mac.zip"

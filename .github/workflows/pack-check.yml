@@ -18,7 +18,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: 展開
         run: |
           curl -sSL -o pack.zip https://github.com/nexusource/Project-NEXUS/releases/download/nexusource/Project-NEXUS.zip
@@ -63,7 +63,7 @@ jobs:
           grep -E "NeoStatusCode|NeoErrorCode|Java|Exception|Error" ../out/console.txt | head -60
       - name: 結果を残す（Linux）
         if: runner.os == 'Linux' && always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: linux-run
           path: out/
