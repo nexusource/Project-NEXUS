@@ -17,7 +17,7 @@
 [![Niconico](https://img.shields.io/badge/Niconico-動画を見る-231815?logo=nicovideo&logoColor=white)](https://www.nicovideo.jp/user/YOUR_USER_ID)
 -->
 
-### [**＞＞ 今すぐ冒険を始める！ ＜＜**](https://drive.google.com/uc?id=1_fTZHy7KvKvKPt16z1krUL47wZPkO43T)
+### [**＞＞ 今すぐ冒険を始める！ ＜＜**](https://github.com/nexusource/Project-NEXUS/releases/download/nexusource/Project-NEXUS.zip)
 
 </div>
 
@@ -55,7 +55,7 @@
 
 ## ❱ 導入【Introduction】
 
-1. **ダウンロード：** [Project-NEXUS.zip](https://drive.google.com/uc?id=1_fTZHy7KvKvKPt16z1krUL47wZPkO43T) をダウンロード
+1. **ダウンロード：** [Project-NEXUS.zip](https://github.com/nexusource/Project-NEXUS/releases/download/nexusource/Project-NEXUS.zip) をダウンロード
 2. **展開：** すべて展開（解凍）。パスワードは ||neo（ローマ字小文字３文字）||
 3. **起動：** `AnchorDrive.exe`（もしくは自分の OS に合った実行ファイル）をダブルクリック
    > 起動をブロックされたら「詳細情報」→「実行」。ウイルス対策ソフトに誤検知された時は、付属の手動起動スクリプトで起動してね。
@@ -88,7 +88,7 @@
 - **対応窓口【Support】：** [Discord サーバー](https://discord.gg/nqx8esTwzS)
 - **総合規約【Terms & Conditions】：** [EULA](LICENSE)
 - **更新履歴【ChangeLog】：** [Discord の更新履歴](https://discord.com/channels/1233036571243188296/1363604094895521944)
-- **Download：** [Project-NEXUS.zip](https://drive.google.com/uc?id=1_fTZHy7KvKvKPt16z1krUL47wZPkO43T)（2026/08/28）
+- **Download：** [Project-NEXUS.zip](https://github.com/nexusource/Project-NEXUS/releases/download/nexusource/Project-NEXUS.zip)（2026/12/11）
 
 > ※ ここでの「オープンソース」は、ソースと作品を公開しているという意味です。改変・再配布などの扱いは [LICENSE](LICENSE)（EULA）に従います。
 
@@ -96,7 +96,7 @@
 
 <div align="center">
 
-## ❱ [**今すぐ冒険を始める！**](https://drive.google.com/uc?id=1_fTZHy7KvKvKPt16z1krUL47wZPkO43T)
+## ❱ [**今すぐ冒険を始める！**](https://github.com/nexusource/Project-NEXUS/releases/download/nexusource/Project-NEXUS.zip)
 
 [![nexusource](https://raw.githubusercontent.com/nemonowa/nemonowa.github.io/refs/heads/main/banner.png)](https://nexusource.github.io)
 
